@@ -8,6 +8,7 @@ function App() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [currentUser, setCurrentUser] = useState(() => {
   const savedUser = localStorage.getItem('user')
   return savedUser ? JSON.parse(savedUser) : null
@@ -81,7 +82,12 @@ function App() {
 ) : (
   <div className="auth-container">
 
-        <h2>{isRegister ? 'Create Account' : 'Welcome Back'}</h2>
+       <h2>{isRegister ? 'Create Account' : 'Welcome Back'}</h2>
+       <p className="auth-subtitle">
+         {isRegister
+           ? 'Join your community and start sharing.'
+           : 'Log in to continue to ShareShelf.'}
+      </p>
 
         <form onSubmit={handleSubmit}>
           {isRegister && (
@@ -102,13 +108,23 @@ function App() {
             required
           />
 
+          <div className="password-wrapper">
           <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+             type={showPassword ? 'text' : 'password'}
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+           />
+
+  <button
+    type="button"
+    className="show-password"
+    onClick={() => setShowPassword(!showPassword)}
+  >
+    {showPassword ? 'Hide' : 'Show'}
+  </button>
+</div>
 
           <button type="submit">
             {isRegister ? 'Register' : 'Login'}
