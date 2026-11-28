@@ -45,9 +45,13 @@ router.post('/register', async (req, res) => {
         );
 
         return res.status(201).json({
-            message: 'User registered successfully',
-            token
-        });
+             message: 'User registered successfully',
+            token,
+            user: {
+                name: user.name,
+                email: user.email
+    }
+});
 
     } catch (error) {
         console.error('Registration error:', error.message);
@@ -89,10 +93,14 @@ router.post('/login', async (req, res) => {
             { expiresIn: '1d' }
         );
 
-        return res.status(200).json({
+       return res.status(200).json({
             message: 'Login successful',
-            token
-        });
+            token,
+            user: {
+                name: user.name,
+                email: user.email
+    }
+});
 
     } catch (error) {
         console.error('Login error:', error.message);

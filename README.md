@@ -49,7 +49,8 @@ ShareShelf is a community-based item-sharing web application that connects indiv
 
 | # | Use case | What the user does | What they see | What is stored |
 |---|---|---|---|---|
-| 1 | Registration and login | Registers with name, email and password; logs in with email and password | Their home page, with their name in the header | A User, with the password hashed |
+
+
 | 2 | Create an item listing | An item owner submits a new listing with the item's name, description, category and availability | A confirmation message and the newly created item in their listings | A new Item document linked to the owner's User ID |
 | 3 | Request to borrow an item |A borrower selects an available item, reviews its details, chooses a borrowing period and submits a borrowing request.| A confirmation message showing that the request is pending | A new BorrowRequest document linked to the item and borrower |
 | 4 | Manage borrowing requests | The item owner reviews incoming borrowing requests and decides whether to approve or decline them. | The updated request status, either approved or rejected | The BorrowRequest document with its updated status |

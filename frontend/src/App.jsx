@@ -1,12 +1,138 @@
 
+import { useState } from 'react'
 import './App.css'
 
 function App() {
+  const [isRegister, setIsRegister] = useState(true)
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [message, setMessage] = useState('')
+  const [currentUser, setCurrentUser] = useState(() => {
+  const savedUser = localStorage.getItem('user')
+  return savedUser ? JSON.parse(savedUser) : null
+})
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setMessage('')
+
+    try {
+      const endpoint = isRegister ? 'register' : 'login'
+
+      const response = await fetch(
+        `http://localhost:3000/api/auth/${endpoint}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(
+            isRegister
+              ? { name, email, password }
+              : { email, password }
+          )
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        setMessage(data.message || 'Something went wrong')
+        return
+      }
+
+      localStorage.setItem('token', data.token)
+      localStorage.setItem('user', JSON.stringify(data.user))
+      setCurrentUser(data.user)
+      setMessage(data.message)
+      
+
+      setName('')
+      setEmail('')
+      setPassword('')
+      
+    } catch (error) {
+      setMessage('Cannot connect to the server')
+    }
+  }
+
   return (
-    <div>
+    <div className="app">
       <h1 id="project-name">ShareShelf</h1>
       <p>Community Item Sharing Platform</p>
-    </div>
+
+      {currentUser ? (
+  <div className="home-container">
+    <h2>Welcome, {currentUser.name}!</h2>
+    <p>Welcome to your ShareShelf home page.</p>
+
+    <button
+      onClick={() => {
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        setCurrentUser(null)
+        setMessage('')
+        setIsRegister(false)
+      }}
+    >
+      Logout
+    </button>
+  </div>
+) : (
+  <div className="auth-container">
+
+        <h2>{isRegister ? 'Create Account' : 'Welcome Back'}</h2>
+
+        <form onSubmit={handleSubmit}>
+          {isRegister && (
+            <input
+              type="text"
+              placeholder="Full Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+          )}
+
+          <input
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+
+          <button type="submit">
+            {isRegister ? 'Register' : 'Login'}
+          </button>
+        </form>
+
+        {message && <p>{message}</p>}
+
+        <p>
+          {isRegister
+            ? 'Already have an account?'
+            : "Don't have an account?"}
+          <button
+            className="switch-button"
+            onClick={() => {
+              setIsRegister(!isRegister)
+              setMessage('')
+            }}
+          >
+            {isRegister ? 'Login' : 'Register'}
+          </button>
+        </p>
+      </div> )}
+    </div> 
   )
 }
 
