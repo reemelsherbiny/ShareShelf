@@ -11,15 +11,17 @@ router.post('/register', async (req, res) => {
     try {
         const { name, email, password } = req.body;
 
-        // Check required fields
         if (!name || !email || !password) {
             return res.status(400).json({
                 message: 'Please provide name, email, and password'
             });
         }
 
-        // Check if user already exists
-        const existingUser = await User.findOne({ email });
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const existingUser = await User.findOne({
+            email: normalizedEmail
+        });
 
         if (existingUser) {
             return res.status(409).json({
@@ -27,17 +29,14 @@ router.post('/register', async (req, res) => {
             });
         }
 
-        // Hash the password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create and save user
         const user = await User.create({
             name,
-            email,
+            email: normalizedEmail,
             password: hashedPassword
         });
 
-        // Generate token
         const token = jwt.sign(
             { id: user._id },
             process.env.JWT_SECRET,
@@ -45,13 +44,13 @@ router.post('/register', async (req, res) => {
         );
 
         return res.status(201).json({
-             message: 'User registered successfully',
+            message: 'User registered successfully',
             token,
             user: {
                 name: user.name,
                 email: user.email
-    }
-});
+            }
+        });
 
     } catch (error) {
         console.error('Registration error:', error.message);
@@ -60,6 +59,7 @@ router.post('/register', async (req, res) => {
         });
     }
 });
+
 // POST /api/auth/login
 router.post('/login', async (req, res) => {
     try {
@@ -71,7 +71,11 @@ router.post('/login', async (req, res) => {
             });
         }
 
-        const user = await User.findOne({ email });
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const user = await User.findOne({
+            email: normalizedEmail
+        });
 
         if (!user) {
             return res.status(401).json({
@@ -79,7 +83,10 @@ router.post('/login', async (req, res) => {
             });
         }
 
-        const isMatch = await bcrypt.compare(password, user.password);
+        const isMatch = await bcrypt.compare(
+            password,
+            user.password
+        );
 
         if (!isMatch) {
             return res.status(401).json({
@@ -93,14 +100,14 @@ router.post('/login', async (req, res) => {
             { expiresIn: '1d' }
         );
 
-       return res.status(200).json({
+        return res.status(200).json({
             message: 'Login successful',
             token,
             user: {
                 name: user.name,
                 email: user.email
-    }
-});
+            }
+        });
 
     } catch (error) {
         console.error('Login error:', error.message);
@@ -109,4 +116,5 @@ router.post('/login', async (req, res) => {
         });
     }
 });
+
 module.exports = router;

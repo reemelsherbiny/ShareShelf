@@ -1,24 +1,27 @@
 
-import { useState } from 'react'
-import './App.css'
+import { useState } from 'react';
+import './App.css';
+import ConfirmReturn from './ConfirmReturn';
 
 function App() {
-  const [isRegister, setIsRegister] = useState(true)
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [message, setMessage] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
+  const [isRegister, setIsRegister] = useState(true);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+
   const [currentUser, setCurrentUser] = useState(() => {
-  const savedUser = localStorage.getItem('user')
-  return savedUser ? JSON.parse(savedUser) : null
-})
+    const savedUser = localStorage.getItem('user');
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
+
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setMessage('')
+    e.preventDefault();
+    setMessage('');
 
     try {
-      const endpoint = isRegister ? 'register' : 'login'
+      const endpoint = isRegister ? 'register' : 'login';
 
       const response = await fetch(
         `http://localhost:3000/api/auth/${endpoint}`,
@@ -33,29 +36,38 @@ function App() {
               : { email, password }
           )
         }
-      )
+      );
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (!response.ok) {
-        setMessage(data.message || 'Something went wrong')
-        return
+        setMessage(data.message || 'Something went wrong');
+        return;
       }
 
-      localStorage.setItem('token', data.token)
-      localStorage.setItem('user', JSON.stringify(data.user))
-      setCurrentUser(data.user)
-      setMessage(data.message)
-      
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
 
-      setName('')
-      setEmail('')
-      setPassword('')
-      
+      setCurrentUser(data.user);
+      setMessage(data.message);
+
+      setName('');
+      setEmail('');
+      setPassword('');
+
     } catch (error) {
-      setMessage('Cannot connect to the server')
+      setMessage('Cannot connect to the server');
     }
-  }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+
+    setCurrentUser(null);
+    setMessage('');
+    setIsRegister(false);
+  };
 
   return (
     <div className="app">
@@ -63,93 +75,89 @@ function App() {
       <p>Community Item Sharing Platform</p>
 
       {currentUser ? (
-  <div className="home-container">
-    <h2>Welcome, {currentUser.name}!</h2>
-    <p>Welcome to your ShareShelf home page.</p>
+        <div className="home-container">
+          <h2>Welcome, {currentUser.name}!</h2>
+          <p>Welcome to your ShareShelf home page.</p>
 
-    <button
-      onClick={() => {
-        localStorage.removeItem('token')
-        localStorage.removeItem('user')
-        setCurrentUser(null)
-        setMessage('')
-        setIsRegister(false)
-      }}
-    >
-      Logout
-    </button>
-  </div>
-) : (
-  <div className="auth-container">
+          <ConfirmReturn />
 
-       <h2>{isRegister ? 'Create Account' : 'Welcome Back'}</h2>
-       <p className="auth-subtitle">
-         {isRegister
-           ? 'Join your community and start sharing.'
-           : 'Log in to continue to ShareShelf.'}
-      </p>
+          <button onClick={handleLogout}>
+            Logout
+          </button>
+        </div>
+      ) : (
+        <div className="auth-container">
+          <h2>{isRegister ? 'Create Account' : 'Welcome Back'}</h2>
 
-        <form onSubmit={handleSubmit}>
-          {isRegister && (
+          <p className="auth-subtitle">
+            {isRegister
+              ? 'Join your community and start sharing.'
+              : 'Log in to continue to ShareShelf.'}
+          </p>
+
+          <form onSubmit={handleSubmit}>
+            {isRegister && (
+              <input
+                type="text"
+                placeholder="Full Name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            )}
+
             <input
-              type="text"
-              placeholder="Full Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
             />
-          )}
 
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+            <div className="password-wrapper">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
 
-          <div className="password-wrapper">
-          <input
-             type={showPassword ? 'text' : 'password'}
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-           />
+              <button
+                type="button"
+                className="show-password"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
 
-  <button
-    type="button"
-    className="show-password"
-    onClick={() => setShowPassword(!showPassword)}
-  >
-    {showPassword ? 'Hide' : 'Show'}
-  </button>
-</div>
+            <button type="submit">
+              {isRegister ? 'Register' : 'Login'}
+            </button>
+          </form>
 
-          <button type="submit">
-            {isRegister ? 'Register' : 'Login'}
-          </button>
-        </form>
+          {message && <p>{message}</p>}
 
-        {message && <p>{message}</p>}
+          <p>
+            {isRegister
+              ? 'Already have an account?'
+              : "Don't have an account?"}
 
-        <p>
-          {isRegister
-            ? 'Already have an account?'
-            : "Don't have an account?"}
-          <button
-            className="switch-button"
-            onClick={() => {
-              setIsRegister(!isRegister)
-              setMessage('')
-            }}
-          >
-            {isRegister ? 'Login' : 'Register'}
-          </button>
-        </p>
-      </div> )}
-    </div> 
-  )
+            <button
+              className="switch-button"
+              onClick={() => {
+                setIsRegister(!isRegister);
+                setMessage('');
+              }}
+            >
+              {isRegister ? 'Login' : 'Register'}
+            </button>
+          </p>
+        </div>
+      )}
+    </div>
+  );
 }
 
-export default App
+export default App;
