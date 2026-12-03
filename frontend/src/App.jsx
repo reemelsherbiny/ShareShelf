@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import './App.css';
 import ConfirmReturn from './ConfirmReturn';
+import CreateListing from './CreateListing';
 
 function App() {
   const [isRegister, setIsRegister] = useState(true);
@@ -80,6 +81,7 @@ function App() {
           <p>Welcome to your ShareShelf home page.</p>
 
           <ConfirmReturn />
+          <CreateListing />
 
           <button onClick={handleLogout}>
             Logout
