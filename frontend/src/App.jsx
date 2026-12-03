@@ -3,6 +3,7 @@ import { useState } from 'react';
 import './App.css';
 import ConfirmReturn from './ConfirmReturn';
 import CreateListing from './CreateListing';
+import BorrowRequest from './BorrowRequest';
 
 function App() {
   const [isRegister, setIsRegister] = useState(true);
@@ -82,6 +83,7 @@ function App() {
 
           <ConfirmReturn />
           <CreateListing />
+          <BorrowRequest />
 
           <button onClick={handleLogout}>
             Logout

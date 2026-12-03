@@ -86,4 +86,78 @@ router.put('/:id/return', protect, async (req, res) => {
     }
 });
 
+// POST /api/borrow-requests
+router.post('/', protect, async (req, res) => {
+    try {
+        const { itemId, startDate, endDate } = req.body;
+
+        // Check required fields
+        if (!itemId || !startDate || !endDate) {
+            return res.status(400).json({
+                message: 'Please provide item ID, start date and end date'
+            });
+        }
+
+        // Validate dates
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+
+        if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+            return res.status(400).json({
+                message: 'Please provide valid dates'
+            });
+        }
+
+        if (end <= start) {
+            return res.status(400).json({
+                message: 'End date must be after start date'
+            });
+        }
+
+        // Find the item
+        const item = await Item.findById(itemId);
+
+        if (!item) {
+            return res.status(404).json({
+                message: 'Item not found'
+            });
+        }
+
+        // Check availability
+        if (!item.isAvailable) {
+            return res.status(400).json({
+                message: 'This item is not available'
+            });
+        }
+
+        // Prevent borrowing your own item
+        if (item.owner.toString() === req.user.id) {
+            return res.status(400).json({
+                message: 'You cannot borrow your own item'
+            });
+        }
+
+        // Save the borrowing request
+        const borrowRequest = await BorrowRequest.create({
+            item: item._id,
+            borrower: req.user.id,
+            owner: item.owner,
+            startDate: start,
+            endDate: end
+        });
+
+        return res.status(201).json({
+            message: 'Borrowing request submitted successfully',
+            borrowRequest
+        });
+
+    } catch (error) {
+        console.error('Create borrow request error:', error.message);
+
+        return res.status(500).json({
+            message: 'Server error while creating borrowing request'
+        });
+    }
+});
+
 module.exports = router;
