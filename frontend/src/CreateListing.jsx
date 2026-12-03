@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import './CreateListing.css';
 
-function CreateListing() {
+function CreateListing({ onCreated }) {
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -79,6 +79,10 @@ function CreateListing() {
         category: '',
         imageUrl: ''
       });
+
+      if (onCreated) {
+        onCreated(data.item);
+      }
 
     } catch (error) {
       setMessage(error.message || 'Cannot connect to the server.');

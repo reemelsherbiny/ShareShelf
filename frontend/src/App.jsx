@@ -3,6 +3,7 @@ import { useState } from 'react';
 import './App.css';
 import ConfirmReturn from './ConfirmReturn';
 import CreateListing from './CreateListing';
+import ManageListings from './ManageListings';
 import BorrowRequest from './BorrowRequest';
 
 function App() {
@@ -12,6 +13,7 @@ function App() {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [listingRefreshKey, setListingRefreshKey] = useState(0);
 
   const [currentUser, setCurrentUser] = useState(() => {
     const savedUser = localStorage.getItem('user');
@@ -82,7 +84,8 @@ function App() {
           <p>Welcome to your ShareShelf home page.</p>
 
           <ConfirmReturn />
-          <CreateListing />
+          <CreateListing onCreated={() => setListingRefreshKey((k) => k + 1)} />
+          <ManageListings refreshTrigger={listingRefreshKey} />
           <BorrowRequest />
 
           <button onClick={handleLogout}>
