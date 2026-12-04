@@ -26,6 +26,24 @@ const protect = (req, res, next) => {
         });
     }
 };
+// GET /api/items - Get all available items for borrowing 
+router.get('/', async (req, res) => {
+    try {
+        const items = await Item.find({ isAvailable: true })
+            .populate('owner', 'name email')
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({ items });
+
+    } catch (error) {
+        console.error('Fetch available items error:', error.message);
+
+        return res.status(500).json({
+            message: 'Server error while fetching available items'
+        });
+    }
+});
+
 
 // GET /api/items/my - Get listings owned by the logged-in user
 router.get('/my', protect, async (req, res) => {

@@ -85,8 +85,9 @@ function App() {
 
           <ConfirmReturn />
           <CreateListing onCreated={() => setListingRefreshKey((k) => k + 1)} />
-          <ManageListings refreshTrigger={listingRefreshKey} />
           <BorrowRequest />
+          <ManageListings refreshTrigger={listingRefreshKey} />
+        
 
           <button onClick={handleLogout}>
             Logout
