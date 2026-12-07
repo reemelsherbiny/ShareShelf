@@ -6,6 +6,7 @@ const Item = require('../models/Item');
 
 const router = express.Router();
 
+// Protect routes using JWT authentication
 const protect = (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;
@@ -26,7 +27,8 @@ const protect = (req, res, next) => {
         });
     }
 };
-// GET /api/items - Get all available items for borrowing 
+
+// GET /api/items - Get all available items for borrowing
 router.get('/', async (req, res) => {
     try {
         const items = await Item.find({ isAvailable: true })
@@ -44,14 +46,17 @@ router.get('/', async (req, res) => {
     }
 });
 
-
 // GET /api/items/my - Get listings owned by the logged-in user
 router.get('/my', protect, async (req, res) => {
     try {
-        const items = await Item.find({ owner: req.user.id }).sort({ createdAt: -1 });
+        const items = await Item.find({ owner: req.user.id })
+            .sort({ createdAt: -1 });
+
         return res.status(200).json({ items });
+
     } catch (error) {
         console.error('Fetch my items error:', error.message);
+
         return res.status(500).json({
             message: 'Server error while fetching your listings'
         });
@@ -116,7 +121,11 @@ router.put('/:id', protect, async (req, res) => {
 
         const { name, description, category, imageUrl, isAvailable } = req.body;
 
-        if (!name || !name.trim() || !description || !description.trim() || !category || !category.trim()) {
+        if (
+            !name || !name.trim() ||
+            !description || !description.trim() ||
+            !category || !category.trim()
+        ) {
             return res.status(400).json({
                 message: 'Please provide name, description, and category'
             });
@@ -125,7 +134,9 @@ router.put('/:id', protect, async (req, res) => {
         item.name = name.trim();
         item.description = description.trim();
         item.category = category.trim();
-        item.imageUrl = imageUrl !== undefined ? String(imageUrl).trim() : item.imageUrl;
+        item.imageUrl = imageUrl !== undefined
+            ? String(imageUrl).trim()
+            : item.imageUrl;
 
         if (typeof isAvailable === 'boolean') {
             item.isAvailable = isAvailable;
@@ -137,8 +148,10 @@ router.put('/:id', protect, async (req, res) => {
             message: 'Item updated successfully',
             item
         });
+
     } catch (error) {
         console.error('Update item error:', error.message);
+
         return res.status(500).json({
             message: 'Server error while updating item'
         });
@@ -174,8 +187,10 @@ router.delete('/:id', protect, async (req, res) => {
             message: 'Item removed successfully',
             deletedItemId: item._id
         });
+
     } catch (error) {
         console.error('Delete item error:', error.message);
+
         return res.status(500).json({
             message: 'Server error while deleting item'
         });

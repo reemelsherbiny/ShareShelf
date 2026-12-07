@@ -54,7 +54,7 @@ function App() {
       localStorage.setItem('user', JSON.stringify(data.user));
 
       setCurrentUser(data.user);
-       setCurrentPage(2);
+      setCurrentPage(2);
       setMessage(data.message);
 
       setName('');
@@ -71,7 +71,7 @@ function App() {
     localStorage.removeItem('user');
 
     setCurrentUser(null);
-      setCurrentPage(2);
+    setCurrentPage(2);
     setMessage('');
     setIsRegister(false);
   };
@@ -94,6 +94,7 @@ function App() {
             >
               Create Listing
             </button>
+
             <button
               type="button"
               className={`nav-btn ${currentPage === 3 ? 'active' : ''}`}
@@ -101,6 +102,7 @@ function App() {
             >
               Request to Borrow
             </button>
+
             <button
               type="button"
               className={`nav-btn ${currentPage === 5 ? 'active' : ''}`}
@@ -110,31 +112,32 @@ function App() {
             </button>
           </nav>
 
-         <ConfirmReturn />
+          {currentPage === 2 && (
+            <>
+              <CreateListing
+                onCreated={() => setListingRefreshKey((k) => k + 1)}
+              />
+              <button onClick={() => setCurrentPage(3)}>
+                Next: Request to Borrow
+              </button>
+            </>
+          )}
 
-{currentPage === 2 && (
-  <>
-    <CreateListing onCreated={() => setListingRefreshKey((k) => k + 1)} />
+          {currentPage === 3 && (
+            <>
+              <BorrowRequest />
+              <button onClick={() => setCurrentPage(2)}>
+                Back to Create Listing
+              </button>
+            </>
+          )}
 
-    <button onClick={() => setCurrentPage(3)}>
-      Next: Request to Borrow
-    </button>
-  </>
-)}
+          {currentPage === 5 && (
+            <ManageListings refreshTrigger={listingRefreshKey} />
+          )}
 
-{currentPage === 3 && (
-  <>
-    <BorrowRequest />
-
-    <button onClick={() => setCurrentPage(2)}>
-      Back to Create Listing
-    </button>
-  </>
-)}
-
-{currentPage === 5 && (
-  <ManageListings refreshTrigger={listingRefreshKey} />
-)}
+          {/* UC6 - Confirm Item Return */}
+          <ConfirmReturn />
 
           <button onClick={handleLogout}>
             Logout
