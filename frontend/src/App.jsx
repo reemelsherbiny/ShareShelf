@@ -86,6 +86,30 @@ function App() {
           <h2>Welcome, {currentUser.name}!</h2>
           <p>Welcome to your ShareShelf home page.</p>
 
+          <nav className="page-nav" aria-label="Main navigation">
+            <button
+              type="button"
+              className={`nav-btn ${currentPage === 2 ? 'active' : ''}`}
+              onClick={() => setCurrentPage(2)}
+            >
+              Create Listing
+            </button>
+            <button
+              type="button"
+              className={`nav-btn ${currentPage === 3 ? 'active' : ''}`}
+              onClick={() => setCurrentPage(3)}
+            >
+              Request to Borrow
+            </button>
+            <button
+              type="button"
+              className={`nav-btn ${currentPage === 5 ? 'active' : ''}`}
+              onClick={() => setCurrentPage(5)}
+            >
+              Manage My Listings
+            </button>
+          </nav>
+
          <ConfirmReturn />
 
 {currentPage === 2 && (
@@ -108,7 +132,9 @@ function App() {
   </>
 )}
 
-<ManageListings refreshTrigger={listingRefreshKey} />
+{currentPage === 5 && (
+  <ManageListings refreshTrigger={listingRefreshKey} />
+)}
 
           <button onClick={handleLogout}>
             Logout
