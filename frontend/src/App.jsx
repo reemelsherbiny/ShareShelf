@@ -110,6 +110,14 @@ function App() {
             >
               Manage My Listings
             </button>
+
+            <button
+              type="button"
+              className={`nav-btn ${currentPage === 6 ? 'active' : ''}`}
+              onClick={() => setCurrentPage(6)}
+            >
+              Confirm Item Return
+            </button>
           </nav>
 
           {currentPage === 2 && (
@@ -117,6 +125,7 @@ function App() {
               <CreateListing
                 onCreated={() => setListingRefreshKey((k) => k + 1)}
               />
+
               <button onClick={() => setCurrentPage(3)}>
                 Next: Request to Borrow
               </button>
@@ -126,6 +135,7 @@ function App() {
           {currentPage === 3 && (
             <>
               <BorrowRequest />
+
               <button onClick={() => setCurrentPage(2)}>
                 Back to Create Listing
               </button>
@@ -136,8 +146,9 @@ function App() {
             <ManageListings refreshTrigger={listingRefreshKey} />
           )}
 
-          {/* UC6 - Confirm Item Return */}
-          <ConfirmReturn />
+          {currentPage === 6 && (
+            <ConfirmReturn />
+          )}
 
           <button onClick={handleLogout}>
             Logout
