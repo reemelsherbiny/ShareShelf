@@ -14,6 +14,7 @@ function App() {
   const [message, setMessage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [listingRefreshKey, setListingRefreshKey] = useState(0);
+  const [currentPage, setCurrentPage] = useState(2);
 
   const [currentUser, setCurrentUser] = useState(() => {
     const savedUser = localStorage.getItem('user');
@@ -53,6 +54,7 @@ function App() {
       localStorage.setItem('user', JSON.stringify(data.user));
 
       setCurrentUser(data.user);
+       setCurrentPage(2);
       setMessage(data.message);
 
       setName('');
@@ -69,6 +71,7 @@ function App() {
     localStorage.removeItem('user');
 
     setCurrentUser(null);
+      setCurrentPage(2);
     setMessage('');
     setIsRegister(false);
   };
@@ -83,11 +86,29 @@ function App() {
           <h2>Welcome, {currentUser.name}!</h2>
           <p>Welcome to your ShareShelf home page.</p>
 
-          <ConfirmReturn />
-          <CreateListing onCreated={() => setListingRefreshKey((k) => k + 1)} />
-          <BorrowRequest />
-          <ManageListings refreshTrigger={listingRefreshKey} />
-        
+         <ConfirmReturn />
+
+{currentPage === 2 && (
+  <>
+    <CreateListing onCreated={() => setListingRefreshKey((k) => k + 1)} />
+
+    <button onClick={() => setCurrentPage(3)}>
+      Next: Request to Borrow
+    </button>
+  </>
+)}
+
+{currentPage === 3 && (
+  <>
+    <BorrowRequest />
+
+    <button onClick={() => setCurrentPage(2)}>
+      Back to Create Listing
+    </button>
+  </>
+)}
+
+<ManageListings refreshTrigger={listingRefreshKey} />
 
           <button onClick={handleLogout}>
             Logout
