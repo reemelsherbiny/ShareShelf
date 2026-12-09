@@ -5,7 +5,7 @@ import ConfirmReturn from './ConfirmReturn';
 import CreateListing from './CreateListing';
 import ManageListings from './ManageListings';
 import BorrowRequest from './BorrowRequest';
-
+import ManageRequests from './ManageRequests';
 function App() {
   const [isRegister, setIsRegister] = useState(true);
   const [name, setName] = useState('');
@@ -102,9 +102,17 @@ function App() {
             >
               Request to Borrow
             </button>
+                        <button
+              type="button"
+              className={`nav-btn ${currentPage === 4 ? 'active' : ''}`}
+              onClick={() => setCurrentPage(4)}
+            >
+              Manage Requests
+            </button>
 
             <button
               type="button"
+                        
               className={`nav-btn ${currentPage === 5 ? 'active' : ''}`}
               onClick={() => setCurrentPage(5)}
             >
@@ -145,7 +153,9 @@ function App() {
           {currentPage === 5 && (
             <ManageListings refreshTrigger={listingRefreshKey} />
           )}
-
+                        {currentPage === 4 && (
+            <ManageRequests />
+          )}
           {currentPage === 6 && (
             <ConfirmReturn />
           )}

@@ -1,0 +1,75 @@
+.requests-container {
+  max-width: 700px;
+  margin: 24px auto;
+  text-align: left;
+}
+
+.requests-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.request-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+
+.request-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.request-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.request-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.request-status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  text-transform: capitalize;
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.status-approved {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.status-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.status-returned {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.requests-message {
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .request-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

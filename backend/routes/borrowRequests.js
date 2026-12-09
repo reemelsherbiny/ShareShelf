@@ -3,7 +3,7 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 const BorrowRequest = require('../models/BorrowRequest');
 const Item = require('../models/Item');
-
+require('../models/User');
 const router = express.Router();
 
 // Confirm that the user is logged in
@@ -159,5 +159,88 @@ router.post('/', protect, async (req, res) => {
         });
     }
 });
+// GET /api/borrow-requests/incoming
+// All requests for items owned by the logged-in user
+router.get('/incoming', protect, async (req, res) => {
+    try {
+        const requests = await BorrowRequest.find({ owner: req.user.id })
+            .populate('item', 'name category isAvailable')
+            .populate('borrower', 'name email')
+            .sort({ createdAt: -1 });
 
+        return res.status(200).json({ requests });
+
+    } catch (error) {
+        console.error('Load incoming requests error:', error.message);
+
+        return res.status(500).json({
+            message: 'Server error while loading borrowing requests'
+        });
+    }
+});
+
+// PUT /api/borrow-requests/:id/status
+// The item owner approves or rejects a pending request
+router.put('/:id/status', protect, async (req, res) => {
+    try {
+        const { status } = req.body;
+
+        if (status !== 'approved' && status !== 'rejected') {
+            return res.status(400).json({
+                message: 'Status must be approved or rejected'
+            });
+        }
+
+        const borrowRequest = await BorrowRequest.findById(req.params.id);
+
+        if (!borrowRequest) {
+            return res.status(404).json({
+                message: 'Borrowing request not found'
+            });
+        }
+
+        // Only the item owner can decide
+        if (borrowRequest.owner.toString() !== req.user.id) {
+            return res.status(403).json({
+                message: 'Only the item owner can manage this request'
+            });
+        }
+
+        // A request can only be decided once
+        if (borrowRequest.status !== 'pending') {
+            return res.status(400).json({
+                message: `This request is already ${borrowRequest.status}`
+            });
+        }
+
+        // Approving lends the item out (UC 6 makes it available again)
+        if (status === 'approved') {
+            const item = await Item.findOneAndUpdate(
+                { _id: borrowRequest.item, isAvailable: true },
+                { isAvailable: false }
+            );
+
+            if (!item) {
+                return res.status(400).json({
+                    message: 'This item is no longer available'
+                });
+            }
+        }
+
+        borrowRequest.status = status;
+        await borrowRequest.save();
+
+        return res.status(200).json({
+            message: `Request ${status} successfully`,
+            borrowRequest
+        });
+
+    } catch (error) {
+        console.error('Manage borrow request error:', error.message);
+
+        return res.status(500).json({
+            message: 'Server error while updating the request'
+        });
+    }
+});
 module.exports = router;
