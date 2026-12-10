@@ -50,7 +50,7 @@ ShareShelf is a community-based item-sharing web application that connects indiv
 | # | Use case | What the user does | What they see | What is stored |
 |---|---|---|---|---|
 
-
+| 1 | Registration and Login | A new user creates an account using their name, email and password, or logs in using their email and password | A success message and access to the home page, or an error message if the details are invalid | A User document stored in MongoDB, with the password securely hashed using bcrypt |
 | 2 | Create an item listing | An item owner submits a new listing with the item's name, description, category and availability | A confirmation message and the newly created item in their listings | A new Item document linked to the owner's User ID |
 | 3 | Request to borrow an item |A borrower selects an available item, reviews its details, chooses a borrowing period and submits a borrowing request.| A confirmation message showing that the request is pending | A new BorrowRequest document linked to the item and borrower |
 | 4 | Manage borrowing requests | The item owner reviews incoming borrowing requests and decides whether to approve or decline them. | The updated request status, either approved or rejected | The BorrowRequest document with its updated status |
@@ -133,32 +133,59 @@ const borrowRequestSchema = new mongoose.Schema({
 
 ## 6. Run it locally
 
-> Leave this section as it is until Submission 2 (Thursday 10 December 2026,
-> 23:59). Then fill it in: we follow these steps to run your project.
+### Prerequisites
+- Node.js and npm installed.
+- A MongoDB Atlas account and connection string.
+- Git installed.
 
 ### Back end
 
-```bash
-cd backend
-npm install
-# create backend/.env from backend/.env.example (see the table below)
-npm start
-```
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/reemelsherbiny/ShareShelf.git
+   ```
+2. Navigate to the backend folder:
+   ```bash
+   cd ShareShelf/backend
+   ```
+3. Install the dependencies:
+   ```bash
+   npm install
+   ```
+4. Create a `.env` file inside the `backend` folder and add the following variables:
 
-The API runs on http://localhost:3000.
+   | Variable in `.env` | What it is |
+   |---|---|
+   | `PORT` | Port used to run the backend server (3000). |
+   | `MONGODB_URI` | The connection string of your MongoDB Atlas database. |
+   | `JWT_SECRET` | A long random secret used to sign and verify login tokens. |
 
-| Variable in `.env` | What it is |
-|---|---|
-| `MONGODB_URI` | The connection string of your MongoDB Atlas database |
-| `JWT_SECRET` | Any long random text, used to sign login tokens |
-| [Any other variable] | [What it is] |
+5. Start the backend server:
+   ```bash
+   npm start
+   ```
+
+   The API runs on [http://localhost:3000](http://localhost:3000).
 
 ### Front end
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+1. Open a second terminal from the project folder.
+2. Navigate to the frontend folder:
+   ```bash
+   cd frontend
+   ```
+3. Install the dependencies:
+   ```bash
+   npm install
+   ```
+4. Start the frontend:
+   ```bash
+   npm run dev
+   ```
 
-The app runs on [the address `npm run dev` prints, e.g. http://localhost:5173].
+   Open the address displayed in the terminal, usually [http://localhost:5173](http://localhost:5173).
+
+### Important
+- Make sure the `.env` file contains valid configuration values.
+- Do not commit or upload your `.env` file to GitHub.
+- The variable names must match those in `backend/.env.example`.

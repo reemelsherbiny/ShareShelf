@@ -4,7 +4,7 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 
-const connectDB = require('./config/db');
+const connectDB = require('./db');
 const authRoutes = require('./routes/auth');
 const borrowRequestRoutes = require('./routes/borrowRequests');
 const itemRoutes = require('./routes/items');
